@@ -1,0 +1,18 @@
+{
+  "name": "pencils-down-pro",
+  "version": "2.1.0",
+  "description": "Pencils Down Pro: the whole Pencils Down lifecycle plus the pieces for larger organisations, such as catalog consult and feature-analyze. /init-repo sets a repository up for it. Needs read access to the Pencils Down Pro kit.",
+  "author": {
+    "name": "James Mitchell",
+    "url": "https://pencilsdown.consulting"
+  },
+  "homepage": "https://pencilsdown.consulting",
+  "repository": "https://github.com/jamiemitchellconsultants/pencils-down-pro",
+  "license": "SEE LICENSE IN LICENSE",
+  "keywords": [
+    "spec-driven-development",
+    "human-in-the-loop",
+    "agent-skills",
+    "feature-lifecycle"
+  ]
+}

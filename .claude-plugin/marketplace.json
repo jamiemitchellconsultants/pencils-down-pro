@@ -1,0 +1,12 @@
+{
+  "name": "pencils-down-pro",
+  "description": "Pencils Down Pro: gated feature delivery with AI agents, plus the pieces for larger organisations.",
+  "owner": { "name": "James Mitchell" },
+  "plugins": [
+    {
+      "name": "pencils-down-pro",
+      "source": "./plugins/pencils-down-pro",
+      "description": "Pencils Down Pro, set up by /init-repo. Needs read access to the Pencils Down Pro kit."
+    }
+  ]
+}
