@@ -1,6 +1,6 @@
 {
   "name": "pencils-down-pro",
-  "version": "2.3.0",
+  "version": "2.3.1",
   "description": "Pencils Down Pro: the whole Pencils Down lifecycle plus the pieces for larger organisations, such as catalog consult and feature-analyze. /init-repo sets a repository up for it. Needs read access to the Pencils Down Pro kit.",
   "author": {
     "name": "James Mitchell",
