@@ -43,6 +43,14 @@ Show nothing else: not git's error, another fix, or a retry.
 
 ## 1. Gather inputs
 
+First run `node --version`. If Node is missing or its major version is below 24, show the user
+exactly this message, then stop, and change nothing in the repository:
+
+> Pencils Down needs Node 24 or later. Install Node 24, the current LTS, then run init-repo again.
+
+The npm 10 that Node 20 and 22 bundle cannot install from a pinned commit, so every command below
+would fail.
+
 Take what you can from the repo (directory name, README, git remote, `gh api user`); ask only for
 what is missing:
 
@@ -57,12 +65,12 @@ what is missing:
 ## 2. Apply the files
 
 ```bash
-npx --yes --package=github:pencils-down/pencils-down-pro-kit#fb807b70c174132f8b37954902b01082ffed7163 pencils-down-init \
+npx --yes --package=github:pencils-down/pencils-down-pro-kit#b9b666e534162d88125eb9b5e45a5c7a97828ace pencils-down-init \
   --target <repo> --name <Name> --description "<one line>" --owner <handle> [--stack none] [--dry-run]
 ```
 
 For a repo that already has the baseline and only needs the feature lifecycle kit added or
-refreshed, run `npx --yes --package=github:pencils-down/pencils-down-pro-kit#fb807b70c174132f8b37954902b01082ffed7163 pencils-down-init
+refreshed, run `npx --yes --package=github:pencils-down/pencils-down-pro-kit#b9b666e534162d88125eb9b5e45a5c7a97828ace pencils-down-init
 --target <repo> --skills-only`. It needs no other options, runs no installers, and prints the AGENTS.md section to
 merge if the repo's AGENTS.md does not have it yet.
 
@@ -70,7 +78,7 @@ Run `--dry-run` first on an existing repo. The script never overwrites the basel
 reports each file as `created` or `kept` (`updated` for the kit). If `AGENTS.md` already existed, merge the missing sections from
 the template by hand rather than replacing the user's instructions. Read the template at the pinned
 commit with `gh api -H "Accept: application/vnd.github.raw"
-"repos/pencils-down/pencils-down-pro-kit/contents/installer/assets/AGENTS.md.tmpl?ref=fb807b70c174132f8b37954902b01082ffed7163"`. It needs the
+"repos/pencils-down/pencils-down-pro-kit/contents/installer/assets/AGENTS.md.tmpl?ref=b9b666e534162d88125eb9b5e45a5c7a97828ace"`. It needs the
 Narrative checkout (`../Narrative` beside the target repo, falls back to `npx` from GitHub at a pinned commit) and the ontology
 kit checkout (`../InternalOntology` beside the target repo); override with `--narrative` / `--ontology-kit`.
 
@@ -115,7 +123,7 @@ Without a Narrative checkout beside the repo, run the last check as `npx --yes
 ## 4. GitHub settings (only with the user's yes)
 
 ```bash
-npx --yes --package=github:pencils-down/pencils-down-pro-kit#fb807b70c174132f8b37954902b01082ffed7163 pencils-down-github-settings --repo <owner/name> [--stack none] [--dry-run]
+npx --yes --package=github:pencils-down/pencils-down-pro-kit#b9b666e534162d88125eb9b5e45a5c7a97828ace pencils-down-github-settings --repo <owner/name> [--stack none] [--dry-run]
 ```
 
 Creates the labels (including `feature`, `side-issue`, `pushback`, `gate-override` and the five
@@ -129,7 +137,7 @@ Then ask where new features should run by default: on trunk (recommended), or ea
 project branch. Offer project branches only when the script printed
 `project-branch ruleset: applied`. Otherwise say why they are not available, from its
 `project-branch ruleset: not available:` line, and keep trunk. On a choice of project branches, record it with
-`npx --yes --package=github:pencils-down/pencils-down-pro-kit#fb807b70c174132f8b37954902b01082ffed7163 pencils-down-init --target <repo> --skills-only --branch-strategy project`,
+`npx --yes --package=github:pencils-down/pencils-down-pro-kit#b9b666e534162d88125eb9b5e45a5c7a97828ace pencils-down-init --target <repo> --skills-only --branch-strategy project`,
 which writes `.pencils-down/lifecycle.json` for the commit in step 5. Each feature can still choose when it starts.
 
 ## 5. Land it
@@ -155,8 +163,12 @@ yourself:
 ```bash
 MB=$(git merge-base origin/main HEAD)
 git diff "$MB" HEAD | shasum -a 256 | cut -c1-12     # macOS; sha256sum elsewhere
-# footer line:  AI-Fingerprint: sha256:<12 hex>
+# end the body with a "## PR Metadata" heading, then:  AI-Fingerprint: sha256:<12 hex>
 ```
+
+The heading goes after the three `## Narrative ...` sections. The Narrative action reads each
+section until the next level-two heading, so a footer after only a horizontal rule ends up in the
+recorded consequences.
 
 Recompute after every push that changes `HEAD`. Lint the drafted body before creating the PR:
 `node scripts/check-ontology-terms.mjs --also <body-file>`, since a backticked PascalCase term that
@@ -186,6 +198,10 @@ is not in the ontology fails CI.
   refresh the kit with `--skills-only` and delete both workflows in one pull request. In the
   other order that pull request, and every one after it, waits for an `ai-fingerprint` check
   that no workflow runs any more.
+- A repository set up before the footer had its `## PR Metadata` heading has a PR template whose
+  footer follows a `---` divider, so every narrative entry carries the footer. Refresh with
+  `--skills-only`: it puts the heading in place of that divider, and says so when the repo's
+  AGENTS.md still describes the footer without it. Merge that rule from the template by hand.
 - `feature-gate` runs on pull-request events only, so after a pushback or a checklist change the
   open pull requests' checks stay as they were until re-run (`gh run rerun`) or the branch is pushed.
 
