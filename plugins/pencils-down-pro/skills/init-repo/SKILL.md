@@ -65,12 +65,12 @@ what is missing:
 ## 2. Apply the files
 
 ```bash
-npx --yes --package=github:pencils-down/pencils-down-pro-kit#b9b666e534162d88125eb9b5e45a5c7a97828ace pencils-down-init \
+npx --yes --package=github:pencils-down/pencils-down-pro-kit#4de6819e1e960727fd53cd55801db3e76a786932 pencils-down-init \
   --target <repo> --name <Name> --description "<one line>" --owner <handle> [--stack none] [--dry-run]
 ```
 
 For a repo that already has the baseline and only needs the feature lifecycle kit added or
-refreshed, run `npx --yes --package=github:pencils-down/pencils-down-pro-kit#b9b666e534162d88125eb9b5e45a5c7a97828ace pencils-down-init
+refreshed, run `npx --yes --package=github:pencils-down/pencils-down-pro-kit#4de6819e1e960727fd53cd55801db3e76a786932 pencils-down-init
 --target <repo> --skills-only`. It needs no other options, runs no installers, and prints the AGENTS.md section to
 merge if the repo's AGENTS.md does not have it yet.
 
@@ -78,7 +78,7 @@ Run `--dry-run` first on an existing repo. The script never overwrites the basel
 reports each file as `created` or `kept` (`updated` for the kit). If `AGENTS.md` already existed, merge the missing sections from
 the template by hand rather than replacing the user's instructions. Read the template at the pinned
 commit with `gh api -H "Accept: application/vnd.github.raw"
-"repos/pencils-down/pencils-down-pro-kit/contents/installer/assets/AGENTS.md.tmpl?ref=b9b666e534162d88125eb9b5e45a5c7a97828ace"`. It needs the
+"repos/pencils-down/pencils-down-pro-kit/contents/installer/assets/AGENTS.md.tmpl?ref=4de6819e1e960727fd53cd55801db3e76a786932"`. It needs the
 Narrative checkout (`../Narrative` beside the target repo, falls back to `npx` from GitHub at a pinned commit) and the ontology
 kit checkout (`../InternalOntology` beside the target repo); override with `--narrative` / `--ontology-kit`.
 
@@ -97,7 +97,16 @@ What it lays down, and why each piece exists:
 | `CODEOWNERS` | With branch protection, requires the owner's approval. |
 | Feature lifecycle kit | The persona skills (`feature`, `feature-po`, `feature-analyst`, `feature-architect`, `feature-dev`, `feature-user`, `feature-park`) copied into `.claude/skills/`, `.agents/skills/` and `.kiro/skills/` so Claude Code, Codex, opencode and Kiro all find them; `scripts/feature*.mjs`, which hold every gate rule; the `feature-gate` workflow; and the `feature-project` workflow, which records phase merges into a project branch and keeps its landing check fresh. Unlike everything else here it is **overwritten** on each run (reported `updated`), because the copies must match this marketplace. opencode reads both `.claude/skills/` and `.agents/skills/`; the copies are identical and opencode keeps one per name (logging a duplicate warning), so this is harmless. |
 
-The kit also holds the `feature-analyze` skill, copied with the persona skills, which checks a feature's artefacts against each other and changes nothing.
+The kit also holds the `feature-analyze` skill, copied with the persona skills, which checks a feature's artefacts against each other and changes nothing, and the `feature-designer` skill, which runs the optional design phase: clickable mockups of a feature's screens, accepted by the owner before the architect starts.
+
+### Service registry (optional)
+
+On a first setup, ask the user one question: does this repo use a service registry, a published list of the services other teams run? Recommend no unless they name one.
+
+- On no, or no answer, write nothing.
+- On yes, ask where the registry's snapshot is: a path in this repo, an https URL, or a GitHub release (its `owner/name`, the asset's file name, and a tag when it is not the latest). Then ask, if it is private, where its token comes from: the name of an environment variable, or a command that prints it, such as `gh auth token`. Never ask for the token itself.
+- Run `node scripts/feature.mjs registry init` in the repo with `--path <path>`, `--url <url>`, or `--release <owner/name> --asset <file>` (and `--tag <tag>`), plus `--token-env <NAME>` or `--token-command '["gh","auth","token"]'` when there is a token. Report what it prints: `written`, or `kept` when the repo already had `.pencils-down/service-registry.json`, which is left as it is. On an error, show it and ask again.
+- The service teams whose services the registry lists describe them with the `describe-service` skill. In a repo that does not use Pencils Down, they install it alone with this installer's `--describe-service-only` option.
 
 ## 3. Replace the placeholder ontology
 
@@ -123,7 +132,7 @@ Without a Narrative checkout beside the repo, run the last check as `npx --yes
 ## 4. GitHub settings (only with the user's yes)
 
 ```bash
-npx --yes --package=github:pencils-down/pencils-down-pro-kit#b9b666e534162d88125eb9b5e45a5c7a97828ace pencils-down-github-settings --repo <owner/name> [--stack none] [--dry-run]
+npx --yes --package=github:pencils-down/pencils-down-pro-kit#4de6819e1e960727fd53cd55801db3e76a786932 pencils-down-github-settings --repo <owner/name> [--stack none] [--dry-run]
 ```
 
 Creates the labels (including `feature`, `side-issue`, `pushback`, `gate-override` and the five
@@ -137,7 +146,7 @@ Then ask where new features should run by default: on trunk (recommended), or ea
 project branch. Offer project branches only when the script printed
 `project-branch ruleset: applied`. Otherwise say why they are not available, from its
 `project-branch ruleset: not available:` line, and keep trunk. On a choice of project branches, record it with
-`npx --yes --package=github:pencils-down/pencils-down-pro-kit#b9b666e534162d88125eb9b5e45a5c7a97828ace pencils-down-init --target <repo> --skills-only --branch-strategy project`,
+`npx --yes --package=github:pencils-down/pencils-down-pro-kit#4de6819e1e960727fd53cd55801db3e76a786932 pencils-down-init --target <repo> --skills-only --branch-strategy project`,
 which writes `.pencils-down/lifecycle.json` for the commit in step 5. Each feature can still choose when it starts.
 
 ## 5. Land it
