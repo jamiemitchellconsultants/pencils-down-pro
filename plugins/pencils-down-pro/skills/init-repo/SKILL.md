@@ -66,12 +66,12 @@ what is missing:
 ## 2. Apply the files
 
 ```bash
-npx --yes --package=github:pencils-down/pencils-down-pro-kit#8290ca0fbad596985a3843bd52fef4d115f3b6be pencils-down-init \
+npx --yes --package=github:pencils-down/pencils-down-pro-kit#f560e9cba47bbf5faf82ac9f87d6e888c5566da4 pencils-down-init \
   --target <repo> --name <Name> --description "<one line>" --owner <handle> [--stack none] [--dry-run]
 ```
 
 For a repo that already has the baseline and only needs the feature lifecycle kit added or
-refreshed, run `npx --yes --package=github:pencils-down/pencils-down-pro-kit#8290ca0fbad596985a3843bd52fef4d115f3b6be pencils-down-init
+refreshed, run `npx --yes --package=github:pencils-down/pencils-down-pro-kit#f560e9cba47bbf5faf82ac9f87d6e888c5566da4 pencils-down-init
 --target <repo> --skills-only`. It needs no other options, runs no installers, and prints the AGENTS.md section to
 merge if the repo's AGENTS.md does not have it yet.
 
@@ -79,9 +79,9 @@ Run `--dry-run` first on an existing repo. The script never overwrites the basel
 reports each file as `created` or `kept` (`updated` for the kit). If `AGENTS.md` already existed, merge the missing sections from
 the template by hand rather than replacing the user's instructions. Read the template at the pinned
 commit with `gh api -H "Accept: application/vnd.github.raw"
-"repos/pencils-down/pencils-down-pro-kit/contents/installer/assets/AGENTS.md.tmpl?ref=8290ca0fbad596985a3843bd52fef4d115f3b6be"`. It needs the
-Narrative checkout (`../Narrative` beside the target repo, falls back to `npx` from GitHub at a pinned commit) and the ontology
-kit checkout (`../InternalOntology` beside the target repo); override with `--narrative` / `--ontology-kit`.
+"repos/pencils-down/pencils-down-pro-kit/contents/installer/assets/AGENTS.md.tmpl?ref=f560e9cba47bbf5faf82ac9f87d6e888c5566da4"`. It uses the
+Narrative and ontology kit checkouts beside the target repo (`../Narrative` and `../ontology-kit`) when they exist, and otherwise
+runs each with `npx` from GitHub at a pinned commit; override with `--narrative` / `--ontology-kit`.
 
 On an existing repo that already deploys somewhere, review the seeded `docs/architecture-baseline.md` with the user before the first feature reaches the architect, and change it to match what is built: it describes the house standard, not this repo.
 
@@ -112,7 +112,7 @@ On a first setup, ask the user one question: does this repo use a service regist
 ## 3. Replace the placeholder ontology
 
 The installer seeds `Example*` rows. Replace them before committing, following
-the ontology-setup skill's seeding guidance (InternalOntology repo, if available): record
+the ontology-setup skill's seeding guidance (`skills/ontology-setup` in the public `jamiemitchellconsultants/ontology-kit` repo): record
 vocabulary the repository already uses, do not design the domain. Edit `docs/ontology.ttl` (never
 the generated `.md`), run `node scripts/build-ontology.mjs`, and drop entries from `sections.required` in
 `ontology.config.json` that would otherwise be empty. If the repo has no code yet, seed only the
@@ -128,12 +128,12 @@ node ../Narrative/bin/narrative.mjs check
 ```
 
 Without a Narrative checkout beside the repo, run the last check as `npx --yes
---package=github:jamiemitchellconsultants/Narrative#07e084fb6dd7052c5cef2f64faf08a357e8ef5e9 narrative check`.
+--package=github:jamiemitchellconsultants/Narrative#cea948ec3a1c8053cf9cfa311dee3421cdf6e7a8 narrative check`.
 
 ## 4. GitHub settings (only with the user's yes)
 
 ```bash
-npx --yes --package=github:pencils-down/pencils-down-pro-kit#8290ca0fbad596985a3843bd52fef4d115f3b6be pencils-down-github-settings --repo <owner/name> [--stack none] [--dry-run]
+npx --yes --package=github:pencils-down/pencils-down-pro-kit#f560e9cba47bbf5faf82ac9f87d6e888c5566da4 pencils-down-github-settings --repo <owner/name> [--stack none] [--dry-run]
 ```
 
 Creates the labels (including `feature`, `side-issue`, `pushback`, `gate-override` and the five
@@ -147,7 +147,7 @@ Then ask where new features should run by default: on trunk (recommended), or ea
 project branch. Offer project branches only when the script printed
 `project-branch ruleset: applied`. Otherwise say why they are not available, from its
 `project-branch ruleset: not available:` line, and keep trunk. On a choice of project branches, record it with
-`npx --yes --package=github:pencils-down/pencils-down-pro-kit#8290ca0fbad596985a3843bd52fef4d115f3b6be pencils-down-init --target <repo> --skills-only --branch-strategy project`,
+`npx --yes --package=github:pencils-down/pencils-down-pro-kit#f560e9cba47bbf5faf82ac9f87d6e888c5566da4 pencils-down-init --target <repo> --skills-only --branch-strategy project`,
 which writes `.pencils-down/lifecycle.json` for the commit in step 5. Each feature can still choose when it starts.
 
 ## 5. Land it
