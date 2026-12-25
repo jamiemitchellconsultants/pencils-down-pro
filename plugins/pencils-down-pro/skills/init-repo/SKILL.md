@@ -66,12 +66,12 @@ what is missing:
 ## 2. Apply the files
 
 ```bash
-npx --yes --package=github:pencils-down/pencils-down-pro-kit#4a493943bea3d7209b84914a99c80113de07aca4 pencils-down-init \
+npx --yes --package=github:pencils-down/pencils-down-pro-kit#1d42c635ddbab25104aeebde2b6a31c1b0964b2c pencils-down-init \
   --target <repo> --name <Name> --description "<one line>" --owner <handle> [--stack none] [--dry-run]
 ```
 
 For a repo that already has the baseline and only needs the feature lifecycle kit added or
-refreshed, run `npx --yes --package=github:pencils-down/pencils-down-pro-kit#4a493943bea3d7209b84914a99c80113de07aca4 pencils-down-init
+refreshed, run `npx --yes --package=github:pencils-down/pencils-down-pro-kit#1d42c635ddbab25104aeebde2b6a31c1b0964b2c pencils-down-init
 --target <repo> --skills-only`. It needs no other options, runs no installers (so it leaves the ontology scripts as they are), and prints the AGENTS.md section to
 merge if the repo's AGENTS.md does not have it yet.
 
@@ -80,11 +80,16 @@ Run `--dry-run` first on an existing repo. The script never overwrites the basel
 reports each file as `created` or `kept` (`updated` for a refreshed file that changed). If `AGENTS.md` already existed, merge the missing sections from
 the template by hand rather than replacing the user's instructions. Read the template at the pinned
 commit with `gh api -H "Accept: application/vnd.github.raw"
-"repos/pencils-down/pencils-down-pro-kit/contents/installer/assets/AGENTS.md.tmpl?ref=4a493943bea3d7209b84914a99c80113de07aca4"`. It uses the
+"repos/pencils-down/pencils-down-pro-kit/contents/installer/assets/AGENTS.md.tmpl?ref=1d42c635ddbab25104aeebde2b6a31c1b0964b2c"`. It uses the
 Narrative and ontology kit checkouts beside the target repo (`../Narrative` and `../ontology-kit`) when they exist, and otherwise
 runs each with `npx` from GitHub at a pinned commit; override with `--narrative` / `--ontology-kit`.
 
 On an existing repo that already deploys somewhere, review the seeded `docs/architecture-baseline.md` with the user before the first feature reaches the architect, and change it to match what is built: it describes the house standard, not this repo.
+
+When the run created `AGENTS.md`, tell the user that its "What this repository is" section has a
+sentence that names and links Pencils Down, that this promotes Pencils Down if they publish the
+repository, and that they can have it removed. Remove it if they ask. When you merge sections into
+an existing `AGENTS.md`, leave that sentence out unless the user agrees to it.
 
 What it lays down, and why each piece exists:
 
@@ -134,7 +139,7 @@ Without a Narrative checkout beside the repo, run the last check as `npx --yes
 ## 4. GitHub settings (only with the user's yes)
 
 ```bash
-npx --yes --package=github:pencils-down/pencils-down-pro-kit#4a493943bea3d7209b84914a99c80113de07aca4 pencils-down-github-settings --repo <owner/name> [--stack none] [--dry-run]
+npx --yes --package=github:pencils-down/pencils-down-pro-kit#1d42c635ddbab25104aeebde2b6a31c1b0964b2c pencils-down-github-settings --repo <owner/name> [--stack none] [--dry-run]
 ```
 
 Creates the labels (including `feature`, `side-issue`, `pushback`, `gate-override` and the five
@@ -148,13 +153,32 @@ Then ask where new features should run by default: on trunk (recommended), or ea
 project branch. Offer project branches only when the script printed
 `project-branch ruleset: applied`. Otherwise say why they are not available, from its
 `project-branch ruleset: not available:` line, and keep trunk. On a choice of project branches, record it with
-`npx --yes --package=github:pencils-down/pencils-down-pro-kit#4a493943bea3d7209b84914a99c80113de07aca4 pencils-down-init --target <repo> --skills-only --branch-strategy project`,
+`npx --yes --package=github:pencils-down/pencils-down-pro-kit#1d42c635ddbab25104aeebde2b6a31c1b0964b2c pencils-down-init --target <repo> --skills-only --branch-strategy project`,
 which writes `.pencils-down/lifecycle.json` for the commit in step 5. Each feature can still choose when it starts.
+
+## Local test attestation (optional)
+
+If `.pencils-down/test-attestation.json` exists in the repository, the owner has answered already. Ask nothing and go on to step 5.
+
+Otherwise ask the owner whether to turn local test attestation on, and say what it does in these two sentences: with it on, the agent runs the whole test suite on the developer's machine before each push and records a passing run for exactly that commit. A pull request push with such a record skips the test suite on GitHub, which saves runner minutes. The default is no: no answer, or any answer but yes, is a no.
+
+On a no, record the answer and go on to step 5: run step 2's `--skills-only` command, the same `npx` line at the same pinned commit, with `--test-attestation off` added to it.
+
+On a yes:
+
+1. Tell the owner that for a push with such a record the full test suite runs on GitHub only on the push to the default branch, after each merge, so a failure shows there and not on the pull request. Then ask them to confirm. Without a clear yes, record the answer as off with the command above and go on to step 5.
+2. Settle the test command. When the repository tracks exactly one .NET solution (`git ls-files '*.sln' '*.slnx'` prints one line), propose `dotnet test --configuration Release` and use it unless the owner gives another. Otherwise ask the owner for the one command that runs the whole test suite.
+3. Run the installer: step 2's `--skills-only` command, the same `npx` line at the same pinned commit, with `--test-attestation on --test-command "<command>"` added to it. It writes the answer and the command to `.pencils-down/test-attestation.json`, installs two scripts in `scripts/`, and makes the build workflow follow the attestation when nobody has changed it.
+4. Merge the `## Local test attestation` section it prints into `AGENTS.md`.
+5. Tell the owner about every workflow it lists: the ones that keep running in full, the ones that leave a merge untested, the lines it prints for adding to them, and the user guide it links, which shows where each line goes. When it says that no workflow follows the attestation, tell the owner that nothing is checked until they add those lines to a test workflow of their own. Change none of them yourself.
+6. Run `node scripts/feature-attest.mjs label` in the repository. It creates the `full-test-run` label, which a reviewer puts on a pull request to make every push to it run the full suite. If the repository is not on GitHub yet, run it after the first push in step 5.
+
+Commit `.pencils-down/test-attestation.json` with the rest in step 5: it records the owner's answer, so a later run asks nothing. When the owner later asks to change the answer, run the installer again with `--test-attestation on` or `--test-attestation off`.
 
 ## 5. Land it
 
 Offer once to add a Pencils Down badge under the README's title, and add it only if the user says
-yes. It is their README, so a no stands and is not asked again:
+yes. Say that the badge promotes Pencils Down and links to it. It is their README, so a no stands and is not asked again:
 
 ```markdown
 [![Pencils Down](https://img.shields.io/badge/built%20with-Pencils%20Down-1f6feb)](https://github.com/jamiemitchellconsultants/pencils-down)
