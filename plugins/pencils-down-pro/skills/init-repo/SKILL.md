@@ -25,9 +25,9 @@ the whole command out each time you run it:
 
 | Placeholder | Command |
 | --- | --- |
-| `<init>` | `npx --yes --package=github:pencils-down/pencils-down-pro-kit#f80528c46223663e984af96b74c5c699d0991c1c pencils-down-init` |
-| `<github-settings>` | `npx --yes --package=github:pencils-down/pencils-down-pro-kit#f80528c46223663e984af96b74c5c699d0991c1c pencils-down-github-settings` |
-| `<narrative>` | `npx --yes --package=github:pencils-down/pencils-down-pro-kit#f80528c46223663e984af96b74c5c699d0991c1c pencils-down-narrative` |
+| `<init>` | `npx --yes --package=github:pencils-down/pencils-down-pro-kit#0c2e8cd8af3bf3a89685355655e23ee34fde6f89 pencils-down-init` |
+| `<github-settings>` | `npx --yes --package=github:pencils-down/pencils-down-pro-kit#0c2e8cd8af3bf3a89685355655e23ee34fde6f89 pencils-down-github-settings` |
+| `<narrative>` | `npx --yes --package=github:pencils-down/pencils-down-pro-kit#0c2e8cd8af3bf3a89685355655e23ee34fde6f89 pencils-down-narrative` |
 
 All three come from one package, the Pencils Down installer, which `npx` fetches from GitHub at one
 pinned commit. The first run needs `npm` and network access to GitHub.
