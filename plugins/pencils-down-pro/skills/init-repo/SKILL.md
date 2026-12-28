@@ -25,9 +25,9 @@ the whole command out each time you run it:
 
 | Placeholder | Command |
 | --- | --- |
-| `<init>` | `npx --yes --package=github:pencils-down/pencils-down-pro-kit#2332c29958a839ecb9124b38fa0fadefe0e3a58c pencils-down-init` |
-| `<github-settings>` | `npx --yes --package=github:pencils-down/pencils-down-pro-kit#2332c29958a839ecb9124b38fa0fadefe0e3a58c pencils-down-github-settings` |
-| `<narrative>` | `npx --yes --package=github:pencils-down/pencils-down-pro-kit#2332c29958a839ecb9124b38fa0fadefe0e3a58c pencils-down-narrative` |
+| `<init>` | `npx --yes --package=github:pencils-down/pencils-down-pro-kit#f80528c46223663e984af96b74c5c699d0991c1c pencils-down-init` |
+| `<github-settings>` | `npx --yes --package=github:pencils-down/pencils-down-pro-kit#f80528c46223663e984af96b74c5c699d0991c1c pencils-down-github-settings` |
+| `<narrative>` | `npx --yes --package=github:pencils-down/pencils-down-pro-kit#f80528c46223663e984af96b74c5c699d0991c1c pencils-down-narrative` |
 
 All three come from one package, the Pencils Down installer, which `npx` fetches from GitHub at one
 pinned commit. The first run needs `npm` and network access to GitHub.
@@ -111,7 +111,7 @@ What it lays down, and why each piece exists:
 | `dotnet-build.yml` (.NET only) | Skips docs-only changes with `paths-ignore`, cancels superseded runs, `no-build-check` label as an opt-out. Deliberately not a required check: a path-filtered required check that never runs leaves a PR pending forever. |
 | `docs/architecture-baseline.md` (.NET only) | The house deployment standard (Blazor WebAssembly, PostgreSQL, OIDC, Docker locally, AWS with Terraform) that `feature-architect` starts from, so a user without architecture skills is asked only where a feature leaves it. Written only when missing; after that the repo owns it. |
 | `CODEOWNERS` | With branch protection, requires the owner's approval. |
-| Feature lifecycle kit | The persona skills (`feature`, `feature-po`, `feature-analyst`, `feature-architect`, `feature-dev`, `feature-user`, `feature-park`) copied into `.claude/skills/`, `.agents/skills/` and `.kiro/skills/` so Claude Code, Codex, opencode and Kiro all find them; `scripts/feature*.mjs`, which hold every gate rule; the `feature-gate` workflow; and the `feature-project` workflow, which records phase merges into a project branch and keeps its landing check fresh. Like the ontology kit's scripts, and unlike everything else here, it is **overwritten** on each run (reported `updated`), because the copies must match this marketplace. opencode reads both `.claude/skills/` and `.agents/skills/`; the copies are identical and opencode keeps one per name (logging a duplicate warning), so this is harmless. |
+| Feature lifecycle kit | The persona skills (`feature`, `feature-po`, `feature-analyst`, `feature-architect`, `feature-dev`, `feature-user`, `feature-park`) copied into `.claude/skills/`, `.agents/skills/` and `.kiro/skills/` so Claude Code, GitHub Copilot, Codex, opencode and Kiro all find them; `scripts/feature*.mjs`, which hold every gate rule; the `feature-gate` workflow; and the `feature-project` workflow, which records phase merges into a project branch and keeps its landing check fresh. Like the ontology kit's scripts, and unlike everything else here, it is **overwritten** on each run (reported `updated`), because the copies must match this marketplace. opencode reads both `.claude/skills/` and `.agents/skills/`; the copies are identical and opencode keeps one per name (logging a duplicate warning), so this is harmless. |
 
 The kit also holds the `feature-analyze` skill, copied with the persona skills, which checks a feature's artefacts against each other and changes nothing, and the `feature-designer` skill, which runs the optional design phase: clickable mockups of a feature's screens, accepted by the owner before the architect starts.
 
